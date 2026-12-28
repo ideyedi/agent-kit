@@ -36,19 +36,19 @@ iterm-mcp-tool 을 Claude 에 붙이고, 가드를 환경에 맞게 조정하는
 **GitHub 에서 받아 쓰기** — 다른 Mac 에 설치할 때.
 
 ```bash
-claude mcp add --scope user iterm -- uvx --from git+https://github.com/ideyedi/iterm-mcp-tool iterm-mcp-tool
+claude mcp add --scope user iterm -- uvx --from "git+https://github.com/ideyedi/agent-kit#subdirectory=plugins/iterm" iterm-mcp-tool
 ```
 
 `uvx` 는 처음 받은 버전을 캐시에 둔다. 새 버전을 받으려면 한 번 갱신한다.
 
 ```bash
-uvx --refresh --from git+https://github.com/ideyedi/iterm-mcp-tool iterm-mcp-tool
+uvx --refresh --from "git+https://github.com/ideyedi/agent-kit#subdirectory=plugins/iterm" iterm-mcp-tool
 ```
 
 **받아 둔 레포를 가리키기** — 코드를 고치며 쓸 때. 고친 내용이 다음 세션에 바로 반영된다. 작업 폴더의 코드를 그대로 실행하므로, 수정 중이라 깨져 있으면 서버도 뜨지 않는다.
 
 ```bash
-claude mcp add --scope user iterm -- uv run --directory /path/to/iterm-mcp-tool iterm-mcp-tool
+claude mcp add --scope user iterm -- uv run --directory /path/to/agent-kit/plugins/iterm iterm-mcp-tool
 ```
 
 알아 둘 점:
@@ -82,7 +82,7 @@ iterm MCP 도구로 전용 탭을 열어 실행한다. 승인 프롬프트에는
   "mcpServers": {
     "iterm": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/ideyedi/iterm-mcp-tool", "iterm-mcp-tool"]
+      "args": ["--from", "git+https://github.com/ideyedi/agent-kit#subdirectory=plugins/iterm", "iterm-mcp-tool"]
     }
   }
 }
@@ -210,7 +210,7 @@ write_unowned = false
 같은 라이브러리와 가드를 셸 명령으로도 쓴다. 호출마다 새 프로세스지만 소유 탭과 읽은 위치는 상태 파일에 있어 이어진다.
 
 ```bash
-uv run --directory /path/to/iterm-mcp-tool iterm-tool open my-work
+uv run --directory /path/to/agent-kit/plugins/iterm iterm-tool open my-work
 ```
 
 | 명령 | 하는 일 |

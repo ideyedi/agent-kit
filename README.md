@@ -14,3 +14,8 @@ Claude Code 는 `CLAUDE_CODE_PLUGIN_DIRS` 를 이 레포의 `plugins` 폴더로 
 `plugins/iterm` 은 다른 앱에서도 쓰므로 플러그인이 아니라 앱마다 MCP 서버로 등록한다.
 
 각 폴더는 코드·테스트·의존성을 따로 갖고, 폴더 밖의 파일을 참조하지 않는다. 클러스터나 레포 이름처럼 환경마다 다른 값은 코드가 아니라 사용자 설정에 둔다.
+
+## 라이선스
+
+- `plugins/ops-guard`, `plugins/iterm` — [MIT](plugins/ops-guard/LICENSE)
+- `plugins/unslop` — [CC BY 4.0](plugins/unslop/LICENSE). 원작은 Damir Sokolovsky 의 [heydamir/unslop](https://github.com/heydamir/unslop)이고, 한국어 규칙(`references/ko.md`)을 더하는 등 일부를 고쳤다.

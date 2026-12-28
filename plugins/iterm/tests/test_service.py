@@ -364,3 +364,17 @@ async def test_a_client_without_a_name_does_not_own_named_tabs(tmp_path):
     svc.client = ""
     with pytest.raises(Blocked, match="another client"):
         await svc.send_key("s1", "ctrl-c")
+
+
+def test_state_files_are_readable_only_by_the_user(tmp_path):
+    state = tmp_path / "state"
+    store = StateStore(state)
+    store.audit("run_command", "s1", text="echo old")
+    (state / "audit.jsonl").rename(state / "audit.jsonl.1")
+    (state / "audit.jsonl.1").chmod(0o644)  # left by an older version
+    (state / "audit.expired").unlink()
+    store.audit("run_command", "s1", text="echo hi")
+    store.set_owned("s1")
+    assert state.stat().st_mode & 0o777 == 0o700
+    for name in ("audit.jsonl", "audit.jsonl.1", "sessions.json"):
+        assert (state / name).stat().st_mode & 0o777 == 0o600, name

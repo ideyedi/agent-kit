@@ -26,6 +26,18 @@ AUDIT_KEEP_DAYS = 30
 TS_FORMAT = "%Y-%m-%dT%H:%M:%S%z"
 
 
+def _private(path: str | Path, flags: int) -> int:
+    """Opener for files only the user may read, whatever the umask or the mode of an older file."""
+    fd = os.open(path, flags, 0o600)
+    os.fchmod(fd, 0o600)
+    return fd
+
+
+def _write_private(path: Path, text: str) -> None:
+    with open(path, "w", opener=_private) as fh:
+        fh.write(text)
+
+
 class StateStore:
     def __init__(
         self,
@@ -38,7 +50,7 @@ class StateStore:
         self.audit_max_bytes = audit_max_bytes
         self.audit_keep = audit_keep
         self.dir = state_dir or DEFAULT_STATE_DIR
-        self.dir.mkdir(parents=True, exist_ok=True)
+        self.dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         self._path = self.dir / "sessions.json"
 
     def _load(self) -> dict[str, dict[str, Any]]:
@@ -49,7 +61,7 @@ class StateStore:
 
     def _save(self, data: dict[str, dict[str, Any]]) -> None:
         tmp = self._path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data))
+        _write_private(tmp, json.dumps(data))
         os.replace(tmp, self._path)
 
     def owner(self, session_id: str) -> str | None:
@@ -87,9 +99,7 @@ class StateStore:
         self._expire_logs(logs)
         slug = re.sub(r"[^A-Za-z0-9._-]+", "-", title).strip("-")[:40] or "session"
         path = logs / f"{time.strftime('%Y%m%d-%H%M%S')}-{slug}-{session_id[:8]}.log"
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w") as fh:
-            fh.write(redact("\n".join(lines)) + "\n")
+        _write_private(path, redact("\n".join(lines)) + "\n")
         return path
 
     def _expire_logs(self, logs: Path) -> None:
@@ -159,7 +169,7 @@ class StateStore:
         path = self.dir / "audit.jsonl"
         self._expire(path)
         self._rotate(path, len(line.encode()))
-        with path.open("a") as fh:
+        with open(path, "a", opener=_private) as fh:
             fh.write(line)
 
     def _expire(self, path: Path) -> None:
@@ -173,13 +183,14 @@ class StateStore:
             marker.touch()
             cutoff = datetime.now().astimezone() - timedelta(days=self.audit_keep_days)
             for file in self.dir.glob(f"{path.name}*"):
+                file.chmod(0o600)
                 lines = file.read_text().splitlines(keepends=True)
                 kept = [line for line in lines if not _older(line, cutoff)]
                 if not kept and file != path:
                     file.unlink()
                 elif len(kept) != len(lines):
                     tmp = file.with_name(file.name + ".tmp")
-                    tmp.write_text("".join(kept))
+                    _write_private(tmp, "".join(kept))
                     os.replace(tmp, file)
         except OSError:  # housekeeping must not block the entry being written
             pass

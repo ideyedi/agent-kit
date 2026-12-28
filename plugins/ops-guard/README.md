@@ -1,16 +1,16 @@
 # ops-guard
 
-Claude Code 가 Bash 로 하면 안 되는 일을 막는 훅이다.
+A Claude Code hook that stops things that should not be done through Bash.
 
-- **운영 변경** — 운영 컨텍스트의 kubectl·helm 변경, 모든 terraform 변경. 대상을 알 수 없으면 막는다.
-- **서명 줄** — `Co-Authored-By: Claude` 가 든 커밋
-- **main push** — 허용하지 않은 레포의 main·master 로 가는 push
+- **Production changes** — kubectl and helm changes in a production context, and every terraform change. If the target cannot be determined, the command is blocked.
+- **Signature lines** — commits that contain `Co-Authored-By: Claude`
+- **Pushes to main** — pushes to main or master in repositories that are not on the allow list
 
-입력창 위에 현재 kube 컨텍스트를 보여 주고, `/guards` 패널에서 가드를 끄고 켜거나 최근에 막은 명령을 본다.
+It shows the current kube context above the prompt. The `/guards` panel turns guards on and off and lists recently blocked commands. Messages and the panel are in Korean.
 
-## 설정
+## Settings
 
-`~/.claude/settings.json` 에 적는다. 키의 `@` 뒤는 플러그인을 불러온 방식이고, 폴더에서 바로 불러오면 `inline` 이다.
+Put them in `~/.claude/settings.json`. The part of the key after `@` depends on how the plugin was loaded; it is `inline` when loaded straight from a folder.
 
 ```json
 {
@@ -25,11 +25,11 @@ Claude Code 가 Bash 로 하면 안 되는 일을 막는 훅이다.
 }
 ```
 
-- `prodPatterns` — 컨텍스트 이름에 이 글자가 들어 있으면 운영으로 본다. 기본값은 `prod`
-- `mainDirectRepos` — main 에 바로 push 해도 되는 레포 이름. 기본값은 없음
+- `prodPatterns` — a context whose name contains one of these strings counts as production. Default: `prod`
+- `mainDirectRepos` — names of repositories where pushing straight to main is allowed. Default: none
 
-패널에서 더한 값은 설정 파일의 값과 합쳐서 쓴다.
+Values added in the panel are combined with the ones in the settings file.
 
-## 한계
+## Limits
 
-실수를 막는 장치이지 보안 경계가 아니다. `bash -c`, `sudo`, 명령 치환처럼 감싼 명령은 풀어서 보지만 변수로 만든 명령, 별칭, 이미 있는 스크립트 안의 명령, 다른 도구로 하는 변경은 보지 못한다. 꼭 막아야 하는 일은 클러스터와 클라우드 권한으로 막는다.
+This prevents mistakes; it is not a security boundary. It looks inside wrapped commands such as `bash -c`, `sudo` and command substitution, but it does not see commands built from variables, aliases, commands inside existing script files, or changes made with other tools. Use cluster and cloud permissions for anything that must not happen.

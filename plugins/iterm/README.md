@@ -32,7 +32,7 @@ Claude Code·Claude Desktop 에 붙이는 방법은 [연동 가이드](docs/inte
 iTerm2 와 [uv](https://docs.astral.sh/uv/) 가 필요하다. iTerm2 에서 Settings > General > Magic > Enable Python API 를 켠 뒤 서버를 띄운다.
 
 ```bash
-uvx --from git+https://github.com/ideyedi/iterm-mcp-tool iterm-mcp-tool
+uvx --from "git+https://github.com/ideyedi/agent-kit#subdirectory=plugins/iterm" iterm-mcp-tool
 ```
 
 ## 구조

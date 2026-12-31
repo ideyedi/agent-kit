@@ -1,0 +1,18 @@
+{
+  "name": "agent-kit",
+  "owner": { "name": "ideyedi", "url": "https://github.com/ideyedi" },
+  "description": "Third-party plugins used with agent-kit, installed straight from their own repositories",
+  "plugins": [
+    {
+      "name": "nb3-pixel-prop-craft",
+      "description": "2:1 isometric pixel-art props, built in Blender or painted and brought back to the pixel grid",
+      "homepage": "https://github.com/cayden970207/nb3-pixel-craft",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/cayden970207/nb3-pixel-craft.git",
+        "path": "skills/nb3-pixel-prop-craft",
+        "ref": "main"
+      }
+    }
+  ]
+}
